@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Reading Express</title>
+<style>
+:root{--navy:#103c67;--gold:#dea24a;--cream:#fff7e4}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cbe6ff;font-family:'Trebuchet MS',system-ui,-apple-system,Segoe UI,sans-serif;user-select:none;-webkit-user-select:none}
+#page{position:fixed;inset:0;width:100vw;height:100dvh;display:flex;justify-content:center;align-items:center;overflow:clip}
+#stage{position:relative;width:100vw;height:100dvh;overflow:clip;isolation:isolate;background:#cbe6ff}
+#scene{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#ui{position:absolute;inset:0;pointer-events:none}#ui button,#ui [role=button]{pointer-events:auto;cursor:pointer}
+#topLeft{position:absolute;top:2%;left:1.5%;display:flex;gap:8px;align-items:center;z-index:4}
+.iconbtn{border:0;background:transparent;padding:0;display:block;width:clamp(38px,4.3vw,76px);height:clamp(38px,4.3vw,76px);filter:drop-shadow(0 3px 4px #142c4766);transition:transform .16s ease}
+.iconbtn:hover,.iconbtn:focus-visible{transform:translateY(-3px) scale(1.055)}.iconbtn img{width:100%;height:100%;object-fit:contain}
+#selectedActions{position:absolute;top:2%;right:1.7%;display:none;gap:7px;z-index:6}#selectedActions.show{display:flex}
+.action{border:2px solid #efc785;background:linear-gradient(#fff9e9,#f7deb0);border-radius:15px;padding:9px 12px;box-shadow:0 3px 0 #a96c34;color:#75451c;font-size:clamp(10px,.91vw,16px);font-weight:1000}
+#turnChair{display:none}#turnChair.show{display:block}.action.danger{background:linear-gradient(#ffede9,#ffd5ca);border-color:#f2b8a2;color:#9b3f31}
+#panel{position:absolute;left:1.2%;bottom:1.4%;width:min(655px,54%);min-width:290px;z-index:5;border:2px solid #d7a057;border-radius:20px;background:linear-gradient(145deg,#fff9eaeF,#ffebc6f2);box-shadow:0 5px 0 #965c36b4,0 10px 24px #233e5066;pointer-events:auto;transition:transform .25s ease;padding:9px 11px 11px}
+#panel.folded{transform:translateY(calc(100% - 45px))}#panel.dragging{transition:none;transform:translateY(calc(100% - 45px))}
+#panelHead{height:31px;display:flex;align-items:center;justify-content:space-between;gap:8px}#panelHead strong{font-size:clamp(12px,1.03vw,17px);color:#704619}#panelNav{display:flex;gap:3px;align-items:center}.panelArrow{background:#fff2d6;border:1px solid #d8ae77;color:#70451b;border-radius:8px;font-weight:1000;padding:3px 8px;font-size:16px;line-height:1.1}#fold{border:0;background:transparent;color:#80572b;font-weight:900;font-size:clamp(11px,.94vw,15px);padding:6px 8px;border-radius:8px}
+#tabs{display:flex;gap:5px;margin:7px 0 9px;flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid #eac796;background:#ffeed0;color:#75502a;border-radius:10px;font-size:clamp(10px,.86vw,14px);font-weight:900;white-space:nowrap;padding:7px 11px}
+.tab.active{background:#4e9cde;color:white;border-color:#3a86c6;box-shadow:inset 0 2px 3px #23577a30}
+#tiles{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;padding:2px 2px 7px;scrollbar-width:thin;scrollbar-color:#d29d64 #ffebce}
+.tile{flex:0 0 clamp(73px,6.15vw,105px);height:clamp(83px,9.4vh,110px);border:1px solid #e4bc84;border-radius:13px;background:#fff7e9;display:flex;flex-direction:column;gap:1px;justify-content:center;align-items:center;padding:4px;cursor:grab;touch-action:pan-x;transition:filter .12s,transform .12s}
+.tile:hover{transform:translateY(-2px);background:#f4fcff;border-color:#71b4e9}.tile.chosen{outline:2px solid #3b9beb;outline-offset:-2px;background:#eaf7ff}
+.tile img{height:70%;max-height:67px;width:100%;object-fit:contain;pointer-events:none}.tile span{font-size:clamp(9px,.69vw,12px);color:#674629;font-weight:900;text-align:center;line-height:1.05}
+#notice{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#fff6e9f5;color:#724d2e;border:2px solid #e4b56b;border-radius:14px;font-size:clamp(11px,1.05vw,18px);padding:10px 17px;font-weight:900;opacity:0;transition:opacity .17s;pointer-events:none;z-index:8}#notice.show{opacity:1}
+#cover{position:absolute;inset:0;background:linear-gradient(140deg,#0a2a55a8,#052a5092);z-index:10;display:none;place-items:center;pointer-events:auto}
+#cover.show{display:grid}.coverCard{text-align:center;width:min(550px,90%);background:linear-gradient(#fffaf0,#ffeecb);padding:28px;border-radius:30px;border:4px solid #e8af53;box-shadow:0 12px 0 #a16b35,0 25px 48px #0a234d60;color:var(--navy)}.coverCard h1{font-size:clamp(28px,3vw,50px);margin:0 0 6px}.coverCard p{font-weight:750;margin:6px 0 23px}.play{background:linear-gradient(#80d557,#26913b);border:3px solid #fff8d6;border-radius:18px;box-shadow:0 5px 0 #3a7934;color:white;font-size:clamp(20px,1.8vw,32px);font-weight:1000;padding:10px 34px;cursor:pointer}
+@media(max-width:780px){#panel{width:67%;min-width:230px;padding:7px 8px 8px}#selectedActions{top:10%;right:1%}.action{padding:5px 7px;border-radius:10px}.iconbtn{width:36px;height:36px}}
+</style></head>
+<body><div id="page"><main id="stage"><canvas id="scene" width="1920" height="1080" aria-label="Arrange furniture and objects in a colorful room"></canvas>
+<div id="ui">
+<div id="topLeft"><button id="home" class="iconbtn" aria-label="Home" title="Home"><img src="assets/ui_home.webp" alt=""></button><button id="restart" class="iconbtn" aria-label="Clear room" title="Clear room"><img src="assets/ui_restart.webp" alt=""></button></div>
+
+<div id="selectedActions"><button id="turnChair" class="action" title="Turn selected chair">↻ Turn</button><button id="duplicate" class="action" title="Add another of this item">+ Copy</button><button id="remove" class="action danger" title="Remove selected item">✕ Remove</button></div>
+<div id="notice" aria-live="polite"></div>
+<div id="panel"><div id="panelHead"><strong>🧸 Your room · Choose a piece</strong><div id="panelNav"><button id="prevTiles" class="panelArrow" title="Previous pieces" aria-label="Previous pieces">‹</button><button id="nextTiles" class="panelArrow" title="More pieces" aria-label="More pieces">›</button><button id="fold" type="button">Hide ▾</button></div></div><div id="tabs" role="tablist"></div><div id="tiles"></div></div>
+
+<div id="cover"><div class="coverCard"><button class="play" id="play">Let’s decorate!</button></div></div>
+</div></main></div>
+<script>
+(()=>{'use strict';
+const W=1920,H=1080,$=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d'),panel=$('panel');
+const A='assets/';
+// Every item uses its visible base as the anchor (x, foot). The selection/menu uses only local files.
+const defs={
+ bed:{name:'Bed',cat:'big',w:730,h:376,kind:'floor',placement:'back'},
+ wardrobe:{name:'Clothes wardrobe',cat:'big',w:305,h:455,kind:'floor',placement:'back'},
+ toybox:{name:'Toy box',cat:'big',w:290,h:232,kind:'floor'},
+ sofa:{name:'Sofa',cat:'big',w:615,h:340,kind:'floor'},
+ armchair:{name:'Armchair',cat:'big',w:270,h:266,kind:'floor'},
+ chair:{name:'Chair',cat:'big',w:184,h:284,kind:'floor'},
+ wood_hutch:{name:'Wooden hutch',cat:'big',w:226,h:486,kind:'floor',placement:'back'},
+ cream_hutch:{name:'Cream hutch',cat:'big',w:245,h:490,kind:'floor',placement:'back'},
+ wood_nightstand:{name:'Bedside table',cat:'big',w:238,h:244,kind:'floor',support:.965},
+ blue_dresser:{name:'Blue dresser',cat:'big',w:360,h:245,kind:'floor',support:.91},
+ cupboard:{name:'Chest of drawers',cat:'big',w:315,h:268,kind:'floor',support:.925},
+ blue_table:{name:'Blue table',cat:'big',w:508,h:315,kind:'floor',support:.824},
+ red_table:{name:'Red table',cat:'big',w:508,h:315,kind:'floor',support:.824},
+ table:{name:'Coffee table',cat:'big',w:425,h:292,kind:'floor',support:.51},
+ floorLamp:{name:'Tall lamp',cat:'decor',w:140,h:420,kind:'floor'},
+ floor_lamp:{name:'Golden lamp',cat:'decor',w:152,h:375,kind:'floor'},
+ plant:{name:'Green plant',cat:'decor',w:226,h:284,kind:'floor'},
+ blue_rug:{name:'Blue rug',cat:'decor',w:800,h:225,kind:'rug'},
+ red_rug:{name:'Red rug',cat:'decor',w:800,h:225,kind:'rug'},
+ rug:{name:'Diamond rug',cat:'decor',w:800,h:225,kind:'rug'},
+ mirror:{name:'Mirror',cat:'decor',w:177,h:245,kind:'wall'},
+ painting:{name:'Seaside painting',cat:'decor',w:151,h:250,kind:'wall'},
+ flowers_picture:{name:'Flower picture',cat:'decor',w:147,h:280,kind:'wall'},
+ kitten_picture:{name:'Kitten picture',cat:'decor',w:147,h:280,kind:'wall'},
+ smallLamp:{name:'Table lamp',cat:'small',w:114,h:140,kind:'small',on:['surface','sill','floor']},
+ vase:{name:'Pink flowers',cat:'small',w:112,h:128,kind:'small',on:['surface','sill','floor']},
+ daisy_vase:{name:'Daisies',cat:'small',w:113,h:154,kind:'small',on:['surface','sill','floor']},
+ rose_vase:{name:'Roses',cat:'small',w:113,h:154,kind:'small',on:['surface','sill','floor']},
+ teddy:{name:'Teddy bear',cat:'small',w:115,h:135,kind:'small',on:['surface','bed','chair','floor']},
+ ball:{name:'Ball',cat:'small',w:118,h:120,kind:'small',on:['floor','rug']},
+ apples_bowl:{name:'Apples',cat:'small',w:143,h:121,kind:'small',on:['surface','sill']},
+ apple_plate:{name:'Apple plate',cat:'small',w:144,h:99,kind:'small',on:['surface','sill']},
+ bananas_bunch:{name:'Bananas',cat:'small',w:148,h:111,kind:'small',on:['surface','sill','floor']},
+ banana_single:{name:'Banana',cat:'small',w:126,h:78,kind:'small',on:['surface','sill','floor']},
+ blue_mug:{name:'Blue mug',cat:'small',w:84,h:79,kind:'small',on:['surface','sill']},
+ pink_mug:{name:'Pink mug',cat:'small',w:84,h:79,kind:'small',on:['surface','sill']},
+ water_glass:{name:'Water',cat:'small',w:66,h:98,kind:'small',on:['surface','sill']},
+ orange_juice:{name:'Juice',cat:'small',w:70,h:103,kind:'small',on:['surface','sill']},
+ bread:{name:'Bread',cat:'small',w:118,h:77,kind:'small',on:['surface','sill']},
+ chocolate:{name:'Chocolate',cat:'small',w:115,h:90,kind:'small',on:['surface','sill']}
+};
+const bgs={room:{name:'Blue room',file:'room.webp',sill:589},blue_plain:{name:'Yellow room',file:'blue_plain.webp',sill:607},red_flower:{name:'Red curtains',file:'red_flower.webp',sill:607}};
+const cats=[['big','Furniture'],['decor','Decor'],['small','Little things'],['rooms','Rooms']];
+const imageKeys=new Set([...Object.keys(defs).filter(k=>k!=='chair'),'chair_left','chair_front','chair_right',...Object.values(bgs).map(b=>b.file.replace('.webp','')),'ui_home','ui_restart']);
+const imgs={};for(const k of imageKeys){let im=new Image();im.src=A+k+'.webp';imgs[k]=im;}
+let items=[],sel=null,nextId=1,cat='big',bg='room',pending=null,drag=null,dockFold=false,touchTimer=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function msg(text){const el=$('notice');el.textContent=text;el.classList.add('show');clearTimeout(touchTimer);touchTimer=setTimeout(()=>el.classList.remove('show'),1700)}
+function imageName(e){return e.key==='chair'?'chair_'+(e.facing||'front'):e.key;}
+function dim(e){const d=defs[e.key];return {w:d.w*(e.scale||1),h:d.h*(e.scale||1)};}
+function itemRect(e){const {w,h}=dim(e);return {x:e.x-w/2,y:e.foot-h,w,h};}
+function isReady(key){return imgs[key]&&imgs[key].complete&&imgs[key].naturalWidth>0;}
+function toScene(ev){const r=canvas.getBoundingClientRect();return{x:clamp((ev.clientX-r.left)*W/r.width,0,W),y:clamp((ev.clientY-r.top)*H/r.height,0,H)};}
+function frontFoot(e){if(e.hostId==='sill')return bgs[bg].sill;if(e.hostId==='floor'||!e.hostId)return e.foot;const host=items.find(v=>v.id===e.hostId);return host?host.foot:e.foot;}
+function getSupportSurfaces(){const arr=[];
+ for(const e of items){const d=defs[e.key],{w,h}=dim(e);
+  if(d.support){
+   arr.push({id:e.id,x:e.x,y:e.foot-h*d.support,w:w*.86,type:'surface',z:e.foot+2});
+  }
+  if(e.key==='bed')arr.push({id:e.id,x:e.x,y:e.foot-h*.40,w:w*.68,type:'bed',z:e.foot+1});
+  if(e.key==='chair'||e.key==='armchair'){
+   arr.push({id:e.id,x:e.x,y:e.foot-h*.42,w:w*.68,type:'chair',z:e.foot+1});
+   arr.push({id:e.id,x:e.x,y:e.foot-7,w:w*.65,type:'under-chair',z:e.foot-1,
+     minY:e.foot-h*.31,maxY:e.foot+10});
+  }
+  if(['blue_table','red_table','table'].includes(e.key)){
+   arr.push({id:e.id,x:e.x,y:e.foot-8,w:w*.61,type:'under-table',z:e.foot-1,
+     minY:e.foot-h*.38,maxY:e.foot+15});
+  }
+ }
+ arr.push({id:'sill',x:970,y:bgs[bg].sill,w:555,type:'sill',z:592});
+ return arr;
+}
+function place(key,p,ignoreId){const d=defs[key],w=d.w,h=d.h;
+ if(d.kind==='wall'){
+   // A wall hanging follows the finger freely within either side wall.
+   // The window/curtains are deliberately excluded.
+   const left=[85+w/2,565-w/2],right=[1380+w/2,1840-w/2];
+   const leftX=clamp(p.x,left[0],left[1]);
+   const rightX=clamp(p.x,right[0],right[1]);
+   const x=Math.abs(p.x-leftX)<=Math.abs(p.x-rightX)?leftX:rightX;
+   const cy=clamp(p.y,105+h/2,715-h/2);
+   return{x,foot:cy+h/2,scale:1,hostId:'wall'};
+ }
+ if(d.kind==='rug'){
+   // Rugs are flat, and their entire image must stay BELOW the back baseboard.
+   // A rug cannot creep up the wall, even when dropped on the back wall.
+   return{x:clamp(p.x,w/2+24,W-w/2-24),
+     foot:clamp(p.y,785+h,1054),scale:1,hostId:'rug'};
+ }
+ if(d.kind==='floor'){
+   let foot=clamp(p.y,735,1037);
+   if(d.placement==='back')foot=clamp(foot,770,955);
+   return{x:clamp(p.x,w/2+14,W-w/2-14),foot,scale:1,hostId:'floor'};
+ }
+ // Portable props can sit on a support or rest in the visible floor space
+ // beneath chairs and tables. A missing/invalid support never makes them float.
+ const allowed=new Set([...d.on,'floor','chair','under-chair','under-table','bed','surface','sill']);
+ const supports=getSupportSurfaces().filter(v=>v.id!==ignoreId&&allowed.has(v.type));
+ let best=null,score=Infinity;
+ for(const support of supports){
+  const rx=Math.max(28,support.w*.5-w*.04);
+  if(p.x<support.x-rx||p.x>support.x+rx)continue;
+  const under=support.type.startsWith('under-');
+  const low=under?support.minY:support.y-64;
+  const high=under?support.maxY:support.y+56;
+  if(p.y<low||p.y>high)continue;
+  const dx=Math.abs(p.x-support.x)/(rx+1);
+  const dy=under?Math.abs(p.y-support.y)/(Math.max(65,high-low)):
+    Math.abs(p.y-support.y)/68;
+  const cost=dy+dx*.14;
+  if(cost<score){best=support;score=cost;}
+ }
+ if(best){
+  const maxDx=Math.max(0,best.w*.5-w*.38-7);
+  const x=clamp(p.x,best.x-maxDx,best.x+maxDx);
+  return{x,foot:best.y+(best.type.startsWith('under-')?0:2),scale:1,
+    hostId:best.id,relation:best.type,relX:(x-best.x)/best.w};
+ }
+ if(p.y>=790){
+  return{x:clamp(p.x,w/2+15,W-w/2-15),foot:clamp(p.y,845,1048),
+    scale:1,hostId:'floor',relation:'floor'};
+ }
+ return null;
+}
+function syncChildren(){const supports=getSupportSurfaces();
+ for(const e of items){
+  if(e.hostId==='sill'){e.foot=bgs[bg].sill+2;continue;}
+  if(typeof e.hostId!=='number')continue;
+  const target=supports.find(v=>v.id===e.hostId&&v.type===(e.relation||'surface'));
+  const support=target||supports.find(v=>v.id===e.hostId&&v.type==='surface');
+  if(!support){e.hostId='floor';e.relation='floor';e.foot=clamp(e.foot,850,1040);continue;}
+  const width=dim(e).w;
+  const usable=Math.max(0,support.w*.5-width*.38-7);
+  e.x=clamp(support.x+(e.relX||0)*support.w,support.x-usable,support.x+usable);
+  e.foot=support.y+(support.type.startsWith('under-')?0:2);
+ }
+}
+function zOf(e){const d=defs[e.key];if(d.kind==='rug')return -1000;if(d.kind==='wall')return -600;
+ if(e.hostId==='sill')return 590;
+ if(typeof e.hostId==='number'){const h=items.find(v=>v.id===e.hostId);return h?h.foot+(e.relation?.startsWith('under-')?-1:1):e.foot;}
+ return e.foot;}
+function hit(e,x,y){const r=itemRect(e);const pad=4;return x>=r.x+pad&&x<=r.x+r.w-pad&&y>=r.y+pad&&y<=r.y+r.h-pad;}
+function sortedItems(){return [...items].sort((a,b)=>zOf(a)-zOf(b)||(a.id-b.id));}
+function drawPiece(e,opacity=1){const key=imageName(e),im=imgs[key];if(!isReady(key))return;const r=itemRect(e);
+ ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,r.x,r.y,r.w,r.h);ctx.restore();}
+function render(){ctx.clearRect(0,0,W,H);const b=bg;if(isReady(b))ctx.drawImage(imgs[b],0,0,W,H);
+ const current=sortedItems();for(const e of current){if(drag&&drag.id===e.id&&drag.moved)continue;drawPiece(e);}
+ if(sel!=null){const e=items.find(it=>it.id===sel);if(e&&(!drag||drag.id!==e.id)){const r=itemRect(e);ctx.save();ctx.setLineDash([8,7]);ctx.lineWidth=3;ctx.strokeStyle='#ffed75';ctx.shadowColor='#0b70d4';ctx.shadowBlur=6;ctx.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);ctx.restore();}}
+ if(drag){const d=defs[drag.key],p=drag.point||{x:0,y:0},previewPoint=(d.kind==='wall'&&drag.id)?{x:p.x,y:p.y-d.h/2}:p,placeResult=place(drag.key,previewPoint,drag.id);if(placeResult){if(drag.moved){const test={key:drag.key,x:placeResult.x,foot:placeResult.foot,scale:placeResult.scale,facing:drag.id?items.find(v=>v.id===drag.id)?.facing:'front'};drawPiece(test,.56);}}
+  else{ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle='#f5634d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,19,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ }
+ requestAnimationFrame(render);
+}
+function select(id){sel=id;$('selectedActions').classList.toggle('show',id!==null);const chair=items.find(e=>e.id===id)?.key==='chair';$('turnChair').classList.toggle('show',chair);for(const node of $('tiles').children)node.classList.toggle('chosen',node.dataset.key===pending);}
+function add(key,p){const pos=place(key,p,null);if(!pos){msg('Choose the floor, a tabletop, or the windowsill.');return false;}
+ const e={id:nextId++,key,...pos,...(key==='chair'?{facing:'front'}:{})};items.push(e);syncChildren();select(e.id);return true;}
+function move(id,p){const e=items.find(v=>v.id===id);if(!e)return false;const pos=place(e.key,p,e.id);if(!pos){msg('This piece needs a real surface.');return false;}
+ Object.assign(e,pos);syncChildren();select(e.id);return true;}
+function remove(){if(sel==null)return;const e=items.find(v=>v.id===sel);items=items.filter(x=>x.id!==sel);for(const c of items){if(c.hostId===sel){c.hostId='floor';c.relation='floor';c.foot=clamp((e?.foot||850)+15,850,1040);}}
+ select(null);}
+function clone(){const e=items.find(v=>v.id===sel);if(!e)return;const originalFacing=e.facing;const pos={x:clamp(e.x+75,80,W-80),y:clamp(e.foot+25,650,1015)};if(add(e.key,pos)&&e.key==='chair')items[items.length-1].facing=originalFacing;}
+function reset(){items=[];nextId=1;pending=null;select(null);$('panel').classList.remove('folded','dragging');dockFold=false;$('fold').textContent='Hide ▾';}
+function buildTabs(){$('tabs').replaceChildren();for(const [id,label]of cats){const b=document.createElement('button');b.className='tab'+(id===cat?' active':'');b.textContent=label;b.dataset.id=id;b.role='tab';b.setAttribute('aria-selected',String(id===cat));b.onclick=()=>{cat=id;buildTabs();buildTiles();};$('tabs').append(b);}}
+function buildTiles(){$('tiles').replaceChildren();if(cat==='rooms'){
+  for(const [id,d]of Object.entries(bgs)){const btn=tile(id,d.name,d.file,true);btn.onclick=()=>{bg=id;syncChildren();};}
+  return;
+ }
+ for(const [k,d]of Object.entries(defs))if(d.cat===cat)tile(k,d.name,k,false);
+}
+function tile(id,label,imgkey,isBg){if(id==='chair')imgkey='chair_front';let btn=document.createElement('button');btn.className='tile';btn.dataset.key=id;btn.title=label;const i=document.createElement('img');i.src=A+imgkey.replace('.webp','')+'.webp';i.alt='';i.draggable=false;const s=document.createElement('span');s.textContent=label;btn.append(i,s);$('tiles').append(btn);
+ if(!isBg)btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const p=toScene(e);drag={key:id,id:null,from:'tile',point:p,startClient:{x:e.clientX,y:e.clientY},moved:false,pointerId:e.pointerId};pending=id;});
+ return btn;}
+// Surface chosen by the child's pointer release; no click rectangles are drawn on the scene.
+canvas.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;const p=toScene(ev);
+ // Placing a newly chosen item always takes priority over selecting the furniture below it.
+ if(pending){add(pending,p);pending=null;panel.classList.remove('dragging');select(sel);return;}
+ const hitE=sortedItems().reverse().filter(e=>hit(e,p.x,p.y)).sort((a,b)=>{const ua=a.relation?.startsWith('under-')?1:0,ub=b.relation?.startsWith('under-')?1:0;return ub-ua;})[0];
+ if(hitE){select(hitE.id);drag={id:hitE.id,key:hitE.key,from:'room',point:p,startClient:{x:ev.clientX,y:ev.clientY},moved:false,pointerId:ev.pointerId,offsetY:hitE.foot-p.y};return;}
+ select(null);
+});
+window.addEventListener('pointermove',ev=>{if(!drag||drag.pointerId!==ev.pointerId)return;const p=toScene(ev);const dx=ev.clientX-drag.startClient.x,dy=ev.clientY-drag.startClient.y;if(Math.hypot(dx,dy)>6)drag.moved=true;drag.point={x:p.x,y:p.y+(drag.offsetY||0)};if(drag.moved)panel.classList.add('dragging');});
+window.addEventListener('pointerup',ev=>{if(!drag||drag.pointerId!==ev.pointerId)return;const dr=drag;drag=null;panel.classList.remove('dragging');
+ const r=canvas.getBoundingClientRect(),inside=ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;
+ if(dr.from==='tile'){
+   if(!dr.moved){pending=dr.key;select(null);panel.classList.add('dragging');msg('Now tap a place in the room.');}
+   else if(inside){add(dr.key,toScene(ev));pending=null;}
+   else{pending=dr.key;select(null);panel.classList.add('dragging');}
+ }else if(dr.from==='room'&&dr.moved&&inside){const p=toScene(ev);const e=items.find(v=>v.id===dr.id);const footY=p.y+(dr.offsetY||0);move(dr.id,{x:p.x,y:e&&defs[e.key].kind==='wall'?footY-dim(e).h/2:footY});}
+ else if(dr.from==='room')select(dr.id);
+});
+window.addEventListener('pointercancel',()=>{drag=null;panel.classList.remove('dragging');});
+$('prevTiles').onclick=()=>$('tiles').scrollBy({left:-360,behavior:'smooth'});$('nextTiles').onclick=()=>$('tiles').scrollBy({left:360,behavior:'smooth'});
+$('fold').onclick=()=>{dockFold=!dockFold;panel.classList.toggle('folded',dockFold);$('fold').textContent=dockFold?'Show ▴':'Hide ▾';};
+function turnSelectedChair(){const e=items.find(v=>v.id===sel);if(!e||e.key!=='chair')return;const angles=['front','left','right'];e.facing=angles[(angles.indexOf(e.facing||'front')+1)%angles.length];}
+$('turnChair').onclick=turnSelectedChair;canvas.addEventListener('dblclick',()=>{if(items.find(v=>v.id===sel)?.key==='chair')turnSelectedChair();});
+$('remove').onclick=remove;$('duplicate').onclick=clone;
+$('restart').onclick=()=>{if(items.length===0){reset();return;}if(confirm('Clear the room and start again?'))reset();};
+$('home').onclick=()=>{$('cover').classList.add('show');};$('play').onclick=()=>{$('cover').classList.remove('show');};
+window.addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R')&&items.find(v=>v.id===sel)?.key==='chair'){e.preventDefault();turnSelectedChair();return;}if(e.key==='Escape'){pending=null;panel.classList.remove('dragging');select(null);$('cover').classList.remove('show');}if((e.key==='Delete'||e.key==='Backspace')&&sel!=null&&!e.target.matches('input,textarea')){e.preventDefault();remove();}});
+function init(){buildTabs();buildTiles();requestAnimationFrame(render);}init();
+})();
+</script></body></html>
