@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#63c8ed">
+<title>Bee's Grammar Garden · Reading Express</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#64c4ea;font-family:Arial,'Trebuchet MS',sans-serif}
+canvas{width:100vw;height:100dvh;position:fixed;inset:0;display:block;touch-action:none;cursor:pointer}
+button{font:inherit}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#prompt{position:absolute;top:1.3%;left:50%;transform:translateX(-50%);width:min(940px,74vw);background:linear-gradient(180deg,rgba(255,248,220,.97),rgba(255,243,187,.95));border:5px solid rgba(255,255,255,.97);border-radius:34px;box-shadow:0 6px 0 #8cb56f,0 16px 32px rgba(41,87,76,.28), inset 0 0 0 3px rgba(197,147,54,.28);padding:12px 24px 16px;text-align:center;color:#215b49}
+#prompt .label{display:block;font-size:clamp(15px,1.2vw,20px);font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#8b6226;margin-bottom:6px;opacity:.92}
+#prompt .sentence{display:block;font-size:clamp(26px,2.7vw,46px);font-weight:900;line-height:1.18;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+#score{position:absolute;top:2%;right:1.5%;padding:12px 18px;border:4px solid white;border-radius:23px;background:rgba(255,255,255,.93);box-shadow:0 5px 12px rgba(48,111,99,.33);font-size:clamp(16px,1.35vw,24px);font-weight:900;color:#205b48;pointer-events:none}
+#toolbox{position:absolute;top:1.6%;left:1.4%;display:flex;gap:14px;pointer-events:auto}
+.iconBtn{width:min(7vw,88px);height:min(7vw,88px);min-width:58px;min-height:58px;border:none;background:transparent;padding:0;cursor:pointer;filter:drop-shadow(0 7px 16px rgba(32,72,53,.35));transition:transform .14s ease, filter .14s ease}
+.iconBtn:hover{transform:translateY(-2px) scale(1.02)}
+.iconBtn:active{transform:translateY(2px) scale(.98)}
+.iconBtn img{width:100%;height:100%;object-fit:contain;display:block}
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(17,47,49,.53);padding:20px}
+.overlay.open{display:flex}
+.panel{position:relative;background:linear-gradient(180deg,#fffef9 0%,#fbf9e8 100%);border:6px solid white;border-radius:38px;box-shadow:0 22px 75px rgba(20,46,47,.46), inset 0 0 0 3px #b4d7a1;width:min(900px,94vw);padding:36px 38px;color:#2a6040}
+.startPanel{display:grid;grid-template-columns:minmax(180px,250px) 1fr;gap:28px;align-items:center}
+.startBeeWrap{display:flex;align-items:center;justify-content:center;min-height:240px}
+.startBee{width:min(230px,26vw);height:auto;filter:drop-shadow(0 16px 20px rgba(63,78,44,.22))}
+.startText h1{margin:0 0 10px;font-size:clamp(38px,4.1vw,64px);line-height:1;color:#2c7a45}
+.startText p{margin:0 0 12px;font-size:clamp(22px,2.2vw,31px);font-weight:800;line-height:1.3}
+.startMini{font-size:clamp(18px,1.65vw,24px);font-weight:900;color:#6b5323;letter-spacing:.02em}
+.actionBar{display:flex;gap:18px;justify-content:flex-start;align-items:center;flex-wrap:wrap;margin-top:20px}
+.startButton{font-size:clamp(22px,2.3vw,31px);font-weight:900;padding:16px 34px;background:linear-gradient(#93eb7f,#39b95b);border:4px solid white;border-radius:24px;color:#144c30;box-shadow:0 6px 0 #2c8545;cursor:pointer}
+.startButton:active{transform:translateY(3px);box-shadow:0 2px 0 #2c8545}
+.finishPanel{width:min(920px,94vw);padding:0;border:none;background:transparent;box-shadow:none}
+.finishArt{position:relative;max-width:min(820px,88vw);margin:0 auto}
+.finishArt img.frame{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 60px rgba(13,28,20,.38))}
+.finishButtons{position:absolute;left:0;right:0;bottom:18.5%;display:flex;justify-content:center;gap:min(8vw,90px)}
+.finishButtons .iconBtn{width:min(12vw,116px);height:min(12vw,116px);min-width:82px;min-height:82px}
+@media (max-width: 760px){
+  #prompt{width:min(96vw,94vw);padding:10px 16px 14px;border-radius:26px}
+  #prompt .label{font-size:12px;margin-bottom:4px}
+  #prompt .sentence{font-size:clamp(20px,5vw,28px)}
+  #score{padding:8px 12px;font-size:14px;top:1.2%}
+  #toolbox{gap:10px;top:1%;left:1%}
+  .startPanel{grid-template-columns:1fr;gap:12px;text-align:center}
+  .startBeeWrap{min-height:150px}
+  .actionBar{justify-content:center}
+  .panel{padding:22px 18px}
+}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Choose a flower with the correct grammar word"></canvas>
+<div id="hud">
+  <div id="toolbox">
+    <button id="homeBtn" class="iconBtn" title="Home" aria-label="Home"><img src="assets/home_icon.webp" alt=""></button>
+    <button id="restartBtn" class="iconBtn" title="Restart" aria-label="Restart"><img src="assets/restart_icon.webp" alt=""></button>
+  </div>
+  <div id="prompt" aria-live="polite"><span class="label">Complete the sentence</span><span class="sentence">Choose the correct flower!</span></div>
+  <div id="score">0 / 10</div>
+</div>
+<div id="start" class="overlay open" role="dialog" aria-modal="true">
+  <div class="panel startPanel">
+    <div class="startBeeWrap"><img class="startBee" src="assets/bee_0.webp" alt="Bee"></div>
+    <div class="startText">
+      <h1>Grammar Garden</h1>
+      <p>Help the bee choose the correct flower!</p>
+      <div class="startMini">has · have · is · are · am · can</div>
+      <div class="actionBar"><button id="startButton" class="startButton">Start Game</button></div>
+    </div>
+  </div>
+</div>
+<div id="finish" class="overlay" role="dialog" aria-modal="true">
+  <div class="finishPanel">
+    <div class="finishArt">
+      <img class="frame" src="assets/well_done_frame.webp" alt="Well done">
+      <div class="finishButtons">
+        <button id="homeFinish" class="iconBtn" aria-label="Home"><img src="assets/home_icon.webp" alt=""></button>
+        <button id="again" class="iconBtn" aria-label="Restart"><img src="assets/restart_icon.webp" alt=""></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const W=1920,H=1080;
+const flowers=[
+ {name:'pink',x:208,bottom:1016,height:228},
+ {name:'yellow',x:478,bottom:1066,height:228},
+ {name:'blue',x:770,bottom:1019,height:242},
+ {name:'white',x:1056,bottom:1066,height:230},
+ {name:'purple',x:1335,bottom:1025,height:226},
+ {name:'red',x:1564,bottom:1020,height:224}
+];
+const choices=['has','have','is','are','am','can'];
+const QUESTIONS=[{"text":"The girl ___ a red bag.","answer":"has"},{"text":"My dad ___ a blue car.","answer":"has"},{"text":"The dog ___ a long tail.","answer":"has"},{"text":"She ___ two brothers.","answer":"has"},{"text":"Tom ___ a new bike.","answer":"has"},{"text":"The cat ___ green eyes.","answer":"has"},{"text":"My teacher ___ a big book.","answer":"has"},{"text":"The baby ___ a small nose.","answer":"has"},{"text":"Leo ___ a yellow kite.","answer":"has"},{"text":"Grandma ___ a little garden.","answer":"has"},{"text":"My friend ___ a pet rabbit.","answer":"has"},{"text":"The elephant ___ big ears.","answer":"has"},{"text":"Jenny ___ a pink dress.","answer":"has"},{"text":"Our school ___ a playground.","answer":"has"},{"text":"The boy ___ three pencils.","answer":"has"},{"text":"The bird ___ a small beak.","answer":"has"},{"text":"Mum ___ a white hat.","answer":"has"},{"text":"I ___ a new pencil case.","answer":"have"},{"text":"We ___ four chairs.","answer":"have"},{"text":"They ___ two cats.","answer":"have"},{"text":"You ___ a nice smile.","answer":"have"},{"text":"My friends ___ a football.","answer":"have"},{"text":"The children ___ red balloons.","answer":"have"},{"text":"I ___ six crayons.","answer":"have"},{"text":"We ___ English today.","answer":"have"},{"text":"The boys ___ blue caps.","answer":"have"},{"text":"You ___ a purple ruler.","answer":"have"},{"text":"My sisters ___ long hair.","answer":"have"},{"text":"I ___ a little teddy bear.","answer":"have"},{"text":"We ___ a big classroom.","answer":"have"},{"text":"The girls ___ new shoes.","answer":"have"},{"text":"They ___ a yellow bus.","answer":"have"},{"text":"You ___ three notebooks.","answer":"have"},{"text":"My parents ___ a small house.","answer":"have"},{"text":"The apple ___ red.","answer":"is"},{"text":"My sister ___ seven.","answer":"is"},{"text":"The book ___ on the desk.","answer":"is"},{"text":"It ___ a sunny day.","answer":"is"},{"text":"The dog ___ under the table.","answer":"is"},{"text":"Tom ___ in the kitchen.","answer":"is"},{"text":"The cake ___ very big.","answer":"is"},{"text":"My school ___ near the park.","answer":"is"},{"text":"The baby ___ asleep.","answer":"is"},{"text":"The milk ___ cold.","answer":"is"},{"text":"The ball ___ in the box.","answer":"is"},{"text":"Dad ___ at home.","answer":"is"},{"text":"The rabbit ___ white.","answer":"is"},{"text":"This pencil ___ short.","answer":"is"},{"text":"The door ___ open.","answer":"is"},{"text":"Her dress ___ pink.","answer":"is"},{"text":"The bus ___ yellow.","answer":"is"},{"text":"We ___ in the garden.","answer":"are"},{"text":"They ___ very happy.","answer":"are"},{"text":"The books ___ on the shelf.","answer":"are"},{"text":"You ___ my best friend.","answer":"are"},{"text":"The dogs ___ in the park.","answer":"are"},{"text":"My hands ___ clean.","answer":"are"},{"text":"The children ___ at school.","answer":"are"},{"text":"The apples ___ green.","answer":"are"},{"text":"Those shoes ___ new.","answer":"are"},{"text":"The birds ___ in the tree.","answer":"are"},{"text":"We ___ ready to play.","answer":"are"},{"text":"The windows ___ open.","answer":"are"},{"text":"My friends ___ funny.","answer":"are"},{"text":"The pencils ___ on the floor.","answer":"are"},{"text":"You ___ very kind.","answer":"are"},{"text":"The flowers ___ beautiful.","answer":"are"},{"text":"The toys ___ in the cupboard.","answer":"are"},{"text":"I ___ eight years old.","answer":"am"},{"text":"I ___ very happy today.","answer":"am"},{"text":"I ___ in my bedroom.","answer":"am"},{"text":"I ___ a good swimmer.","answer":"am"},{"text":"I ___ ready for school.","answer":"am"},{"text":"I ___ tired after the game.","answer":"am"},{"text":"I ___ at the zoo.","answer":"am"},{"text":"I ___ your new friend.","answer":"am"},{"text":"I ___ cold in winter.","answer":"am"},{"text":"I ___ hungry now.","answer":"am"},{"text":"I ___ in the classroom.","answer":"am"},{"text":"I ___ good at drawing.","answer":"am"},{"text":"I ___ excited about my birthday.","answer":"am"},{"text":"I ___ on the playground.","answer":"am"},{"text":"I ___ late for the bus.","answer":"am"},{"text":"I ___ proud of my picture.","answer":"am"},{"text":"A fish ___ swim.","answer":"can"},{"text":"A bird ___ fly.","answer":"can"},{"text":"A rabbit ___ jump.","answer":"can"},{"text":"A monkey ___ climb trees.","answer":"can"},{"text":"I ___ ride a bike.","answer":"can"},{"text":"We ___ sing this song.","answer":"can"},{"text":"You ___ open the window.","answer":"can"},{"text":"She ___ play the piano.","answer":"can"},{"text":"He ___ run very fast.","answer":"can"},{"text":"A frog ___ jump high.","answer":"can"},{"text":"They ___ draw a house.","answer":"can"},{"text":"My dog ___ catch a ball.","answer":"can"},{"text":"The baby ___ clap.","answer":"can"},{"text":"My sister ___ dance.","answer":"can"},{"text":"A duck ___ swim in a pond.","answer":"can"},{"text":"We ___ count to twenty.","answer":"can"}];
+const STORAGE_KEY='reading-express-bee-grammar-garden-100-v1';
+const imgs={},files={meadow:'assets/meadow.webp',homeIcon:'assets/home_icon.webp',restartIcon:'assets/restart_icon.webp',finishFrame:'assets/well_done_frame.webp'};
+for(const i of [0,2,4])files['bee'+i]='assets/bee_'+i+'.webp';
+for(const f of flowers)files[f.name]='assets/flower_'+f.name+'.webp';
+const $=id=>document.getElementById(id),score=$('score'),sentenceEl=document.querySelector('#prompt .sentence');
+let ready=false,screenW=0,screenH=0,dpr=1,last=0,clock=0,round=-1,game=[],locked=false,lastCorrect=-1,flowerWords=[...choices],pendingTimer=null;
+const hoverHome={x:960,y:395};
+const bee={x:hoverHome.x,y:hoverHome.y,dir:'right',phase:'hover',anim:null,hoverX:hoverHome.x,hoverY:hoverHome.y,chosen:-1};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function shuffle(input){const a=input.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function loadPool(){try{const a=JSON.parse(localStorage.getItem(STORAGE_KEY));if(Array.isArray(a)&&a.length<=100&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<100))return a;}catch(e){}return shuffle(Array.from({length:100},(_,i)=>i));}
+function nextTen(){let pool=loadPool();if(pool.length<10)pool=shuffle(Array.from({length:100},(_,i)=>i));const chosen=pool.splice(0,10);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(pool));}catch(e){}return chosen.map(i=>QUESTIONS[i]);}
+function resize(){screenW=innerWidth;screenH=innerHeight;dpr=Math.min(1.5,devicePixelRatio||1);canvas.width=Math.round(screenW*dpr);canvas.height=Math.round(screenH*dpr);canvas.style.width=screenW+'px';canvas.style.height=screenH+'px';}
+addEventListener('resize',resize,{passive:true});resize();
+function flowerRect(f){const img=imgs[f.name];const ar=(img?.naturalWidth||180)/(img?.naturalHeight||180);const ht=f.height;return{x:f.x-ht*ar/2,y:f.bottom-ht,w:ht*ar,h:ht};}
+function flowerSeat(f){const r=flowerRect(f);return{x:f.x,y:r.y+r.h*.31};}
+function flowerNear(f){const r=flowerRect(f);return{x:f.x,y:r.y+r.h*.19};}
+function drawFitted(img,x,y,height,anchorX=.5,anchorY=.5,alpha=1){if(!img?.naturalWidth)return;const width=height*img.naturalWidth/img.naturalHeight;ctx.globalAlpha=alpha;ctx.drawImage(img,x-width*anchorX,y-height*anchorY,width,height);ctx.globalAlpha=1;}
+function setDirection(dx){if(Math.abs(dx)>10)bee.dir=dx<0?'left':'right';}
+function animateTo(target, options={}){
+  const sx=bee.x, sy=bee.y, dx=target.x-sx, dy=target.y-sy;
+  const dist=Math.hypot(dx,dy);
+  setDirection(dx);
+  const duration=options.duration ?? clamp(dist/235,1.35,4.3);
+  const arc=options.arc ?? clamp(dist*.075,18,78);
+  bee.anim={sx,sy,tx:target.x,ty:target.y,duration,elapsed:0,arc,onDone:options.onDone||null};
+  bee.phase='flight';
+}
+function setHoverPosition(pos){bee.hoverX=pos.x;bee.hoverY=pos.y;bee.phase='hover';bee.anim=null;bee.x=pos.x;bee.y=pos.y;}
+function eventPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function clearPending(){if(pendingTimer){clearTimeout(pendingTimer);pendingTimer=null;}}
+function setSentence(text){sentenceEl.textContent=text;}
+function openStart(){clearPending();$('finish').classList.remove('open');$('start').classList.add('open');locked=true;setSentence('Choose the correct flower!');score.textContent='0 / 10';setHoverPosition(hoverHome);round=-1;}
+function finishGame(){locked=true;score.textContent='10 / 10';$('finish').classList.add('open');}
+function nextRound(){if(bee.phase==='arriving')bee.phase='landed';round++;if(round>=10){finishGame();return;}locked=false;const q=game[round];setSentence(q.text);score.textContent=`${round} / 10`;let order=shuffle(choices);if(lastCorrect>=0&&order.indexOf(q.answer)===lastCorrect)order=order.slice(1).concat(order[0]);flowerWords=order;lastCorrect=order.indexOf(q.answer);}
+function start(){if(!ready)return;clearPending();game=nextTen();round=-1;lastCorrect=-1;locked=true;bee.chosen=-1;$('start').classList.remove('open');$('finish').classList.remove('open');setHoverPosition(hoverHome);nextRound();}
+function chooseFlower(i){
+  if(!ready||locked||round<0||$('start').classList.contains('open')||$('finish').classList.contains('open'))return;
+  const correct=flowerWords[i]===game[round].answer;
+  locked=true;
+  bee.chosen=i;
+  if(correct){
+    const target=flowerSeat(flowers[i]);
+    animateTo(target,{onDone:()=>{
+      bee.phase='arriving';bee.landingTime=clock;bee.landingTarget={...target};
+      pendingTimer=setTimeout(()=>{pendingTimer=null;nextRound();},1150);
+    }});
+  }else{
+    // Wrong answer: approach without landing, then fly smoothly to the
+    // centre of the screen, regardless of the previous flower.
+    const near=flowerNear(flowers[i]);
+    near.y-=27;
+    animateTo(near,{onDone:()=>{
+      bee.phase='hesitate';
+      pendingTimer=setTimeout(()=>{
+        pendingTimer=null;
+        animateTo(hoverHome,{onDone:()=>{
+          setHoverPosition(hoverHome);
+          bee.chosen=-1;
+          locked=false;
+        }});
+      },220);
+    }});
+  }
+}
+canvas.addEventListener('pointerdown',e=>{if($('start').classList.contains('open')||$('finish').classList.contains('open'))return;const p=eventPoint(e);let hit=-1,d=Infinity;for(let i=0;i<flowers.length;i++){const f=flowers[i],r=flowerRect(f),dx=(p.x-f.x)/(r.w*.62),dy=(p.y-(r.y+r.h*.54))/(r.h*.7),v=dx*dx+dy*dy;if(v<1.16&&v<d){hit=i;d=v;}}if(hit!==-1)chooseFlower(hit);},{passive:true});
+$('startButton').onclick=start;
+$('again').onclick=start;
+$('restartBtn').onclick=start;
+$('homeBtn').onclick=openStart;
+$('homeFinish').onclick=openStart;
+function update(dt){clock+=dt;if(bee.phase==='arriving' && bee.landingTarget){const p=clamp((clock-bee.landingTime)/.25,0,1);bee.x=bee.landingTarget.x;bee.y=bee.landingTarget.y+3*smooth(p);}if(bee.anim){const a=bee.anim;a.elapsed=Math.min(a.duration,a.elapsed+dt);const t=a.elapsed/a.duration,u=smooth(t);bee.x=mix(a.sx,a.tx,u);bee.y=mix(a.sy,a.ty,u)-Math.sin(Math.PI*t)*a.arc;if(t>=1){bee.x=a.tx;bee.y=a.ty;const done=a.onDone;bee.anim=null;if(done)done();}}else if(bee.phase==='hover'){bee.x=bee.hoverX;bee.y=bee.hoverY+Math.sin(clock*1.9)*2.1;}}
+function drawWordLabel(f,text){const r=flowerRect(f);ctx.save();ctx.font='900 40px Arial';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(text).width;const bx=f.x,by=r.y+r.h*.60;ctx.fillStyle='rgba(255,251,226,.96)';ctx.strokeStyle='rgba(126,88,31,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(bx-tw/2-18,by-24,tw+36,50,18);ctx.fill();ctx.stroke();ctx.fillStyle='#55306f';ctx.fillText(text,bx,by+1);ctx.restore();}
+function draw(now){if(!last)last=now;const dt=Math.min((now-last)/1000,.035);last=now;if(ready)update(dt);ctx.setTransform(dpr*screenW/W,0,0,dpr*screenH/H,0,0);ctx.clearRect(0,0,W,H);if(imgs.meadow?.naturalWidth)ctx.drawImage(imgs.meadow,0,0,W,H);else{ctx.fillStyle='#8bd3f1';ctx.fillRect(0,0,W,H);}for(let i=0;i<flowers.length;i++){const f=flowers[i],img=imgs[f.name];if(!img?.naturalWidth)continue;const r=flowerRect(f);ctx.drawImage(img,r.x,r.y,r.w,r.h);drawWordLabel(f,flowerWords[i]);}
+if(ready){const rest=bee.phase==='landed'||bee.phase==='arriving';if(rest)drawFitted(imgs.bee2,bee.x,bee.y,262,.5,.82,1);else drawFitted(bee.dir==='left'?imgs.bee4:imgs.bee0,bee.x,bee.y,272,.5,.69,1);}
+requestAnimationFrame(draw);}
+Promise.all(Object.entries(files).map(([key,path])=>new Promise((resolve,reject)=>{const img=new Image();imgs[key]=img;img.onload=resolve;img.onerror=()=>reject(new Error(path));img.src=path;}))).then(()=>ready=true).catch(console.error);
+requestAnimationFrame(draw);
+window.__grammarDebug=()=>({round,question:game[round],flowerWords,ready,phase:bee.phase,remaining:loadPool().length});
+})();
+</script>
+</body>
+</html>
