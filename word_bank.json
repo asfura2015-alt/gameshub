@@ -1,0 +1,402 @@
+[
+  {
+    "text": "The girl ___ a red bag.",
+    "answer": "has"
+  },
+  {
+    "text": "My dad ___ a blue car.",
+    "answer": "has"
+  },
+  {
+    "text": "The dog ___ a long tail.",
+    "answer": "has"
+  },
+  {
+    "text": "She ___ two brothers.",
+    "answer": "has"
+  },
+  {
+    "text": "Tom ___ a new bike.",
+    "answer": "has"
+  },
+  {
+    "text": "The cat ___ green eyes.",
+    "answer": "has"
+  },
+  {
+    "text": "My teacher ___ a big book.",
+    "answer": "has"
+  },
+  {
+    "text": "The baby ___ a small nose.",
+    "answer": "has"
+  },
+  {
+    "text": "Leo ___ a yellow kite.",
+    "answer": "has"
+  },
+  {
+    "text": "Grandma ___ a little garden.",
+    "answer": "has"
+  },
+  {
+    "text": "My friend ___ a pet rabbit.",
+    "answer": "has"
+  },
+  {
+    "text": "The elephant ___ big ears.",
+    "answer": "has"
+  },
+  {
+    "text": "Jenny ___ a pink dress.",
+    "answer": "has"
+  },
+  {
+    "text": "Our school ___ a playground.",
+    "answer": "has"
+  },
+  {
+    "text": "The boy ___ three pencils.",
+    "answer": "has"
+  },
+  {
+    "text": "The bird ___ a small beak.",
+    "answer": "has"
+  },
+  {
+    "text": "Mum ___ a white hat.",
+    "answer": "has"
+  },
+  {
+    "text": "I ___ a new pencil case.",
+    "answer": "have"
+  },
+  {
+    "text": "We ___ four chairs.",
+    "answer": "have"
+  },
+  {
+    "text": "They ___ two cats.",
+    "answer": "have"
+  },
+  {
+    "text": "You ___ a nice smile.",
+    "answer": "have"
+  },
+  {
+    "text": "My friends ___ a football.",
+    "answer": "have"
+  },
+  {
+    "text": "The children ___ red balloons.",
+    "answer": "have"
+  },
+  {
+    "text": "I ___ six crayons.",
+    "answer": "have"
+  },
+  {
+    "text": "We ___ English today.",
+    "answer": "have"
+  },
+  {
+    "text": "The boys ___ blue caps.",
+    "answer": "have"
+  },
+  {
+    "text": "You ___ a purple ruler.",
+    "answer": "have"
+  },
+  {
+    "text": "My sisters ___ long hair.",
+    "answer": "have"
+  },
+  {
+    "text": "I ___ a little teddy bear.",
+    "answer": "have"
+  },
+  {
+    "text": "We ___ a big classroom.",
+    "answer": "have"
+  },
+  {
+    "text": "The girls ___ new shoes.",
+    "answer": "have"
+  },
+  {
+    "text": "They ___ a yellow bus.",
+    "answer": "have"
+  },
+  {
+    "text": "You ___ three notebooks.",
+    "answer": "have"
+  },
+  {
+    "text": "My parents ___ a small house.",
+    "answer": "have"
+  },
+  {
+    "text": "The apple ___ red.",
+    "answer": "is"
+  },
+  {
+    "text": "My sister ___ seven.",
+    "answer": "is"
+  },
+  {
+    "text": "The book ___ on the desk.",
+    "answer": "is"
+  },
+  {
+    "text": "It ___ a sunny day.",
+    "answer": "is"
+  },
+  {
+    "text": "The dog ___ under the table.",
+    "answer": "is"
+  },
+  {
+    "text": "Tom ___ in the kitchen.",
+    "answer": "is"
+  },
+  {
+    "text": "The cake ___ very big.",
+    "answer": "is"
+  },
+  {
+    "text": "My school ___ near the park.",
+    "answer": "is"
+  },
+  {
+    "text": "The baby ___ asleep.",
+    "answer": "is"
+  },
+  {
+    "text": "The milk ___ cold.",
+    "answer": "is"
+  },
+  {
+    "text": "The ball ___ in the box.",
+    "answer": "is"
+  },
+  {
+    "text": "Dad ___ at home.",
+    "answer": "is"
+  },
+  {
+    "text": "The rabbit ___ white.",
+    "answer": "is"
+  },
+  {
+    "text": "This pencil ___ short.",
+    "answer": "is"
+  },
+  {
+    "text": "The door ___ open.",
+    "answer": "is"
+  },
+  {
+    "text": "Her dress ___ pink.",
+    "answer": "is"
+  },
+  {
+    "text": "The bus ___ yellow.",
+    "answer": "is"
+  },
+  {
+    "text": "We ___ in the garden.",
+    "answer": "are"
+  },
+  {
+    "text": "They ___ very happy.",
+    "answer": "are"
+  },
+  {
+    "text": "The books ___ on the shelf.",
+    "answer": "are"
+  },
+  {
+    "text": "You ___ my best friend.",
+    "answer": "are"
+  },
+  {
+    "text": "The dogs ___ in the park.",
+    "answer": "are"
+  },
+  {
+    "text": "My hands ___ clean.",
+    "answer": "are"
+  },
+  {
+    "text": "The children ___ at school.",
+    "answer": "are"
+  },
+  {
+    "text": "The apples ___ green.",
+    "answer": "are"
+  },
+  {
+    "text": "Those shoes ___ new.",
+    "answer": "are"
+  },
+  {
+    "text": "The birds ___ in the tree.",
+    "answer": "are"
+  },
+  {
+    "text": "We ___ ready to play.",
+    "answer": "are"
+  },
+  {
+    "text": "The windows ___ open.",
+    "answer": "are"
+  },
+  {
+    "text": "My friends ___ funny.",
+    "answer": "are"
+  },
+  {
+    "text": "The pencils ___ on the floor.",
+    "answer": "are"
+  },
+  {
+    "text": "You ___ very kind.",
+    "answer": "are"
+  },
+  {
+    "text": "The flowers ___ beautiful.",
+    "answer": "are"
+  },
+  {
+    "text": "The toys ___ in the cupboard.",
+    "answer": "are"
+  },
+  {
+    "text": "I ___ eight years old.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ very happy today.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ in my bedroom.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ a good swimmer.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ ready for school.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ tired after the game.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ at the zoo.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ your new friend.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ cold in winter.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ hungry now.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ in the classroom.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ good at drawing.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ excited about my birthday.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ on the playground.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ late for the bus.",
+    "answer": "am"
+  },
+  {
+    "text": "I ___ proud of my picture.",
+    "answer": "am"
+  },
+  {
+    "text": "A fish ___ swim.",
+    "answer": "can"
+  },
+  {
+    "text": "A bird ___ fly.",
+    "answer": "can"
+  },
+  {
+    "text": "A rabbit ___ jump.",
+    "answer": "can"
+  },
+  {
+    "text": "A monkey ___ climb trees.",
+    "answer": "can"
+  },
+  {
+    "text": "I ___ ride a bike.",
+    "answer": "can"
+  },
+  {
+    "text": "We ___ sing this song.",
+    "answer": "can"
+  },
+  {
+    "text": "You ___ open the window.",
+    "answer": "can"
+  },
+  {
+    "text": "She ___ play the piano.",
+    "answer": "can"
+  },
+  {
+    "text": "He ___ run very fast.",
+    "answer": "can"
+  },
+  {
+    "text": "A frog ___ jump high.",
+    "answer": "can"
+  },
+  {
+    "text": "They ___ draw a house.",
+    "answer": "can"
+  },
+  {
+    "text": "My dog ___ catch a ball.",
+    "answer": "can"
+  },
+  {
+    "text": "The baby ___ clap.",
+    "answer": "can"
+  },
+  {
+    "text": "My sister ___ dance.",
+    "answer": "can"
+  },
+  {
+    "text": "A duck ___ swim in a pond.",
+    "answer": "can"
+  },
+  {
+    "text": "We ___ count to twenty.",
+    "answer": "can"
+  }
+]
