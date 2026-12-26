@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Blending Slot Machine</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071a31;font-family:"Trebuchet MS",Arial,sans-serif}
+#stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:#071a31}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#game{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%);transform-origin:center}
+
+#controls{position:absolute;left:22px;top:20px;display:flex;gap:10px;z-index:120}
+.ctrl{width:76px;height:76px;border:0;background:transparent;padding:0;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+.ctrl img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.28))}
+.ctrl:hover{transform:translateY(-5px) scale(1.035)}
+.ctrl:active{transform:translateY(0) scale(.94)}
+
+.reelWindow{position:absolute;top:274px;width:190px;height:270px;overflow:hidden;border-radius:34px;pointer-events:none}
+#r0{left:514px} #r1{left:706px} #r2{left:898px}
+.strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.cell{height:270px;display:flex;align-items:center;justify-content:center}
+.cell img{width:145px;height:145px;object-fit:contain;filter:drop-shadow(0 8px 4px rgba(0,0,0,.18))}
+
+/* Handle pivot now hugs the machine's right edge, at the level indicated. */
+#handle{position:absolute;left:1085px;top:285px;width:185px;height:380px;object-fit:contain;transform-origin:44% 82%;cursor:pointer;user-select:none;touch-action:manipulation;z-index:35;filter:drop-shadow(0 7px 5px rgba(0,0,0,.35));transition:filter .2s}
+#handle:hover{filter:drop-shadow(0 7px 5px rgba(0,0,0,.35)) brightness(1.07)}
+#handle.pull{animation:leverPull .72s cubic-bezier(.2,.75,.25,1)}
+@keyframes leverPull{0%{transform:rotate(0)}48%{transform:rotate(-47deg)}66%{transform:rotate(-47deg)}100%{transform:rotate(0)}}
+
+#spinHotspot{position:absolute;left:687px;top:577px;width:240px;height:76px;border:0;background:transparent;cursor:pointer;border-radius:18px;z-index:30}
+
+/* Blend prompt is on the rug, not above the machine. */
+#prompt{position:absolute;left:50%;top:792px;z-index:40;transform:translateX(-50%) translateY(10px) scale(.94);padding:11px 30px 13px;border-radius:20px;border:4px solid #ffbf21;background:linear-gradient(#fff7d8,#ffe8a0);color:#173f87;font-weight:900;font-size:31px;letter-spacing:.4px;text-shadow:0 2px #fff;box-shadow:0 6px 0 #b66a00,0 10px 18px rgba(0,0,0,.24);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+#prompt.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+#flash{position:absolute;left:501px;top:264px;width:590px;height:292px;border-radius:38px;box-shadow:0 0 0 rgba(255,220,70,0);pointer-events:none}
+#flash.on{animation:flash .65s ease}
+@keyframes flash{40%{box-shadow:0 0 35px 13px rgba(255,220,70,.9)}100%{box-shadow:0 0 0 rgba(255,220,70,0)}}
+
+.overlay{position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(4,20,37,.64);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.overlay.show{opacity:1;pointer-events:auto}
+.infoWrap{position:relative;width:760px;height:760px}
+.infoWrap>img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 15px 24px rgba(0,0,0,.38))}
+#closeInfo{position:absolute;left:81.5%;top:19.8%;width:11%;height:12%;z-index:999;border:0;background:transparent;cursor:pointer;border-radius:50%;padding:0;touch-action:manipulation}
+#closeInfo:hover{transform:scale(1.05)}
+
+@media(max-width:800px){
+  #controls{left:12px;top:10px;gap:5px}
+  .ctrl{width:66px;height:66px}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bg" src="assets/background.webp" alt="">
+  <div id="game">
+    <div id="controls">
+      <button class="ctrl" id="homeBtn" type="button" aria-label="Home"><img src="assets/home.webp" alt=""></button>
+      <button class="ctrl" id="infoBtn" type="button" aria-label="Information"><img src="assets/info.webp" alt=""></button>
+    </div>
+
+    <div id="prompt">Blend the sounds!</div>
+    <div class="reelWindow" id="r0"><div class="strip"></div></div>
+    <div class="reelWindow" id="r1"><div class="strip"></div></div>
+    <div class="reelWindow" id="r2"><div class="strip"></div></div>
+    <div id="flash"></div>
+    <img id="handle" src="assets/handle.webp" alt="Pull the handle" role="button" tabindex="0">
+    <button id="spinHotspot" type="button" aria-label="Spin"></button>
+
+    <div id="infoOverlay" class="overlay">
+      <div class="infoWrap">
+        <img src="assets/info_panel.webp" alt="Как играть">
+        <button id="closeInfo" type="button" aria-label="Закрыть"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="spinSound" src="assets/spin.mp3" preload="auto"></audio>
+<audio id="lockSound" src="assets/lock.mp3" preload="auto"></audio>
+
+<script>
+(()=>{
+const HOME_URL="__HOME_URL__";
+const game=document.getElementById("game");
+function fit(){
+  const scale=Math.min(innerWidth/1600,innerHeight/900);
+  game.style.transform=`translate(-50%,-50%) scale(${scale})`;
+}
+addEventListener("resize",fit); fit();
+
+const letters=["s","a","t","p","f","n","m"];
+const imgs={s:"assets/s.webp",a:"assets/a.webp",t:"assets/t.webp",p:"assets/p.webp",f:"assets/f.webp",n:"assets/n.webp",m:"assets/m.webp"};
+const words=[["s","a","t"],["t","a","p"],["p","a","t"],["s","a","p"],["t","a","n"],["n","a","p"],["p","a","n"],["f","a","n"],["m","a","n"],["m","a","t"],["f","a","t"],["m","a","p"]];
+let lastWord=-1;
+let busy=false;
+let modalOpen=false;
+
+const reels=[...document.querySelectorAll(".strip")];
+const handle=document.getElementById("handle");
+const prompt=document.getElementById("prompt");
+const flash=document.getElementById("flash");
+const spinSound=document.getElementById("spinSound");
+const lockSound=document.getElementById("lockSound");
+const infoOverlay=document.getElementById("infoOverlay");
+
+function play(audio){
+  try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
+}
+function fillReel(reel,target,cycles){
+  const seq=[];
+  const shuffled=[...letters].sort(()=>Math.random()-.5);
+  for(let i=0;i<cycles*4;i++) seq.push(shuffled[i%4]);
+  seq.push(target);
+  reel.innerHTML=seq.map(ch=>`<div class="cell"><img src="${imgs[ch]}" alt="${ch}"></div>`).join("");
+  reel.style.transition="none";
+  reel.style.transform="translateY(0)";
+  return seq.length-1;
+}
+function animateReel(reel,target,index){
+  const finalIndex=fillReel(reel,target,5+index);
+  const distance=finalIndex*270;
+  const duration=2350+index*430;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    reel.style.transition=`transform ${duration}ms cubic-bezier(.12,.72,.12,1)`;
+    reel.style.transform=`translateY(-${distance}px)`;
+  }));
+  return new Promise(resolve=>setTimeout(()=>{
+    play(lockSound);
+    resolve();
+  },duration));
+}
+function randomTarget(){
+  const choices=words.map((_,i)=>i).filter(i=>i!==lastWord);
+  const pick=choices[Math.floor(Math.random()*choices.length)];
+  lastWord=pick;
+  return words[pick];
+}
+async function spin(){
+  if(busy||modalOpen)return;
+  busy=true;
+  prompt.classList.remove("show");
+  handle.classList.remove("pull");
+  void handle.offsetWidth;
+  handle.classList.add("pull");
+  play(spinSound);
+
+  const target=randomTarget();
+  await Promise.all(reels.map((r,i)=>animateReel(r,target[i],i)));
+
+  flash.classList.remove("on");
+  void flash.offsetWidth;
+  flash.classList.add("on");
+  prompt.classList.add("show");
+  busy=false;
+}
+document.getElementById("spinHotspot").addEventListener("click",spin);
+handle.addEventListener("click",spin);
+handle.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();spin();}
+});
+
+function goHome(){
+  if(HOME_URL && HOME_URL!=="__HOME_URL__") window.location.href=HOME_URL;
+}
+document.getElementById("homeBtn").addEventListener("click",goHome);
+document.getElementById("infoBtn").addEventListener("click",()=>{
+  if(busy)return;
+  modalOpen=true;
+  infoOverlay.classList.add("show");
+});
+function closeInfo(){
+  infoOverlay.classList.remove("show");
+  modalOpen=false;
+}
+document.getElementById("closeInfo").addEventListener("click",e=>{
+  e.preventDefault();e.stopPropagation();closeInfo();
+});
+document.getElementById("closeInfo").addEventListener("touchend",e=>{
+  e.preventDefault();e.stopPropagation();closeInfo();
+},{passive:false});
+})();
+</script>
+</body>
+</html>
